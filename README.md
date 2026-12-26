@@ -3,7 +3,7 @@
   <h1>Signal — AI Technology Radar</h1>
   <p>Discover the AI technologies that matter to your career.</p>
   <p>
-    <img alt="Version 1.2.0" src="https://img.shields.io/badge/version-1.2.0-8B5CF6" />
+    <img alt="Version 1.4.0" src="https://img.shields.io/badge/version-1.4.0-8B5CF6" />
     <img alt="React Native" src="https://img.shields.io/badge/React_Native-0.83-61DAFB?logo=react&logoColor=black" />
     <img alt="Expo SDK 55" src="https://img.shields.io/badge/Expo-SDK_55-000020?logo=expo" />
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" />
@@ -11,9 +11,9 @@
     <img alt="Android" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" />
   </p>
   <p>
-    <a href="artifacts/Signal-1.2.0.apk?raw=true"><img alt="Download Signal APK" src="https://img.shields.io/badge/Download%20APK-v1.2.0-3DDC84?style=for-the-badge&logo=android&logoColor=white" /></a>
+    <a href="artifacts/Signal-1.4.0.apk?raw=true"><img alt="Download Signal APK" src="https://img.shields.io/badge/Download%20APK-v1.4.0-3DDC84?style=for-the-badge&logo=android&logoColor=white" /></a>
   </p>
-  <p>Android 7.0+ · 37.9 MB · ARM64 / ARMv7</p>
+  <p>Android 7.0+ · ARM64 / ARMv7</p>
 </div>
 
 ## Overview
@@ -41,13 +41,14 @@ The standalone Android app runs with local device storage and connects directly 
 | Feature | Description |
 | --- | --- |
 | Technology discovery | Recent AI research papers, trending repositories, tools, framework releases, and technology news |
+| Latest updates | Chronological feed, newly discovered item count, last check time, and per-category source status |
 | Gemini research assistant | Daily summaries, source-linked AI relevance scores, emerging trends, and practical learning suggestions |
 | Personalized technology radar | Adopt, Explore, Assess, and Monitor recommendations based on interests and career goals |
 | Daily and weekly briefs | Curated updates, reading budgets, and weekly technology momentum |
 | Watchlist | Follow technologies, topics, and repositories |
 | Learning roadmaps | Guided learning paths, progress tracking, and reading streaks |
 | Personal library | Bookmarks, reading history, sharing, and offline access |
-| Notifications | Configurable daily reminders and alerts when AI research is ready |
+| Notifications | Live technology update alerts, test notifications, daily reminders, and alerts when AI research is ready |
 | Appearance | Colorful dark and light themes with responsive navigation |
 | Local-first storage | On-device persistence, automatic feed cache retention, and encrypted Gemini key storage on Android |
 
@@ -62,9 +63,14 @@ The standalone Android app runs with local device storage and connects directly 
 | --- | --- |
 | [Hugging Face Daily Papers](https://huggingface.co/papers) | Recent AI research and paper summaries |
 | [GitHub](https://github.com/) | Active AI repositories, developer tools, and official framework releases |
+| [Hugging Face Hub](https://huggingface.co/) | Trending and recently updated model repositories and AI applications, available independently of GitHub |
 | [Hacker News](https://news.ycombinator.com/) | Recent AI and technology discussions, including interest-based searches |
 
-Signal checks its regular feeds when opened, on return to the app, and periodically while active. With daily AI research enabled, it attempts one automatic Gemini brief per local calendar day. Android schedules background checks according to battery, connectivity, and operating system constraints. Users can also run research manually.
+Signal checks its regular feeds when opened, on return to the app, and every 15 minutes while active when the previous check is stale. Failed categories are retried after five minutes. The Latest updates section reports how many new items were discovered and when the sources were last checked. Source status reports successful categories and connection failures. The feed uses real source data, so repeated checks may legitimately return the same results.
+
+With live alerts enabled, Signal requests background checks every 15 minutes and groups newly discovered items and meaningful changes into a local notification. Framework releases are included in ordinary feed refreshes. A retained update history prevents repeat notifications for the same content and ignores changes to popularity counters such as stars and votes.
+
+With daily AI research enabled, Signal attempts one automatic Gemini brief per local calendar day. Android schedules background checks according to battery, connectivity, and operating system constraints. Use **Research again** in the AI radar card to regenerate a brief from the current sources.
 
 ## Technology stack
 
@@ -85,6 +91,7 @@ flowchart TD
     Sources["Hugging Face · GitHub · Hacker News"]
     App["React Native / Expo"]
     Agent["Daily research agent"]
+    Monitor["Live feed monitor"]
     Gemini["Gemini API"]
     Storage["Device storage"]
     Secure["SecureStore"]
@@ -96,6 +103,10 @@ flowchart TD
     Sources --> App
     Sources --> Agent
     App --> Agent
+    Sources --> Monitor
+    App --> Monitor
+    Monitor --> Storage
+    Monitor --> Notifications
     Agent --> Gemini
     Gemini --> Agent
     Agent --> Storage
@@ -155,13 +166,24 @@ The personal Android app stores the key in encrypted SecureStore. The browser pr
 
 Gemini usage is subject to the API key's quota and pricing plan. Ordinary technology discovery and rule-based recommendations remain available without a key. See [Gemini model details and pricing](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite).
 
+## Live update notifications
+
+1. Open **Profile → Live update notifications**, or use the enable-alerts button on Today.
+2. Select **Enable update alerts** and allow Android notifications if prompted. Existing installations with notification permission can register background checks automatically.
+3. Select **Send test notification** to verify delivery immediately.
+4. If the notification is blocked, open **Phone notification settings** and allow Signal's **Live technology updates** channel.
+
+New papers, repository revisions, AI tools, stable framework releases, and technology news trigger grouped alerts when discovered during a source check. No Gemini key or hosted backend is required. Tapping an update alert opens Today and merges the latest background snapshot into your local radar.
+
+Background checks use Android WorkManager. Fifteen minutes is the requested minimum interval, and the operating system may postpone execution according to battery, connectivity, and device restrictions. Force-stopping the application stops background work until it is opened again. [Expo Background Task documentation](https://docs.expo.dev/versions/latest/sdk/background-task/).
+
 ## Android APK
 
 The standalone release is built for Android 7.0 or newer and supports ARM64 and ARMv7 devices.
 
 ### Download and install
 
-[**Download Signal v1.2.0 APK**](artifacts/Signal-1.2.0.apk?raw=true)
+[**Download Signal v1.4.0 APK**](artifacts/Signal-1.4.0.apk?raw=true)
 
 1. Open the download link on your Android phone.
 2. Open the downloaded APK and allow installation from your browser or file manager if Android prompts you.
@@ -184,9 +206,9 @@ To rebuild using the existing workspace and signing key:
 bash scripts/build-android.sh --update
 ```
 
-The output is saved to `artifacts/Signal-1.2.0.apk`. Transfer the APK to your Android device and open it to install. Keep the same signing key for subsequent upgrades so existing app data is preserved.
+The output is saved to `artifacts/Signal-1.4.0.apk`. Transfer the APK to your Android device and open it to install. Keep the same signing key for subsequent upgrades so existing app data is preserved.
 
-The signed v1.2.0 APK is included in the repository for direct download through this README. Other local build artifacts are ignored by Git.
+The signed v1.4.0 APK is included in the repository for direct download through this README.
 
 ## Optional backend and cloud storage
 
@@ -247,6 +269,8 @@ Personal-state and radar routes require an opaque bearer session token. Session 
 ├── src/
 │   ├── model.ts            # Domain models and relevance ranking
 │   ├── feeds.ts            # Public feed discovery and normalization
+│   ├── feed-monitor.ts     # Background feed snapshots and notification delivery
+│   ├── update-alerts.ts    # New and changed item detection, alert deduplication
 │   ├── insights.ts         # Radar, trends and reading activity
 │   ├── gemini.ts           # Gemini requests and response validation
 │   ├── ai-agent.ts         # Daily AI research workflow and key storage
@@ -270,7 +294,7 @@ npm run build:web
 
 The test suite covers feed caching, device session isolation, SQLite persistence, cloud configuration, Redis cache behavior with a test double, relevance, reading activity, cache retention, and Gemini response validation.
 
-Version 1.2.0 passed TypeScript checking, all 12 automated tests, a mobile-sized browser smoke test using a simulated Gemini response, and signed Android APK verification. Live Gemini calls, native background task execution, and notification delivery require verification on a physical device.
+Version 1.4.0 passed TypeScript checking, 20 automated tests, signed Android APK verification, and a mobile-sized browser smoke test including background snapshot recovery. A simulated Android notification integration check verified permissions, channel creation, test and update alert scheduling, duplicate prevention, opt-out, background registration and snapshot persistence. Live Gemini calls, actual Android background execution timing, and notification delivery require verification on a physical device.
 
 ## Privacy and security
 
